@@ -10,7 +10,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-An independent, AI-assisted open-source computational biology and biostatistics portfolio built on public 10x Genomics Visium datasets, NCBI RefSeq/PubMed/Europe PMC records, and deterministic offline synthetic benchmarks. All analyses use public or synthetic data only (zero patient PHI) and are intended for methodological exploration, reproducibility testing, and educational peer review—not clinical decision-making or wet-lab validation.
+An independent, AI-assisted open-source computational biology and biostatistics portfolio built on public 10x Genomics Visium datasets, NCBI RefSeq/PubMed/Europe PMC records, and deterministic offline synthetic benchmarks. All analyses use public or synthetic data only (zero patient PHI) and are intended for methodological exploration, reproducibility testing, and educational peer review, not clinical decision-making or wet-lab validation.
 
 - **Author:** Kaled Bouchagraoui ([ORCID `0009-0002-0808-5929`](https://orcid.org/0009-0002-0808-5929) · [@Kaled-Bouchagraoui](https://github.com/Kaled-Bouchagraoui))
 - **Technical Report:** [`docs/Human_Lymph_Node_Visium_Technical_Report.tex`](docs/Human_Lymph_Node_Visium_Technical_Report.tex) ([PDF](docs/Human_Lymph_Node_Visium_Technical_Report.pdf))

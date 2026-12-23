@@ -2,6 +2,7 @@
 """Unit tests for pilot_package_generator.py verifying all integrity & formatting rules."""
 
 import copy
+import tempfile
 import unittest
 import zipfile
 from pathlib import Path
@@ -62,77 +63,78 @@ class TestPilotPackageGenerator(unittest.TestCase):
         self.assertIn("missing an exclusion_reason", str(ctx.exception))
 
     def test_full_package_outputs_and_integrity_rules(self) -> None:
-        res = build_pilot_package(self.csv_path, self.cfg_path, BASE_DIR / "output")
-        self.assertTrue(res["docx"].exists())
-        self.assertTrue(res["xlsx"].exists())
-        self.assertTrue(res["png"].exists())
-        self.assertTrue(res["pdf"].exists())
-        self.assertTrue(res["ris"].exists())
-        self.assertTrue(res["bib"].exists())
-        self.assertTrue(res["zip"].exists())
+        with tempfile.TemporaryDirectory() as tmpdir:
+            res = build_pilot_package(self.csv_path, self.cfg_path, Path(tmpdir))
+            self.assertTrue(res["docx"].exists())
+            self.assertTrue(res["xlsx"].exists())
+            self.assertTrue(res["png"].exists())
+            self.assertTrue(res["pdf"].exists())
+            self.assertTrue(res["ris"].exists())
+            self.assertTrue(res["bib"].exists())
+            self.assertTrue(res["zip"].exists())
 
-        ris_txt = res["ris"].read_text(encoding="utf-8")
-        bib_txt = res["bib"].read_text(encoding="utf-8")
-        self.assertEqual(ris_txt.count("TY  - JOUR"), 14)
-        self.assertEqual(bib_txt.count("@article{"), 14)
-        # Ensure SIM-005 missing DOI is not fabricated in BibTeX/RIS
-        self.assertIn("SIM005", bib_txt)
-        sim005_block = bib_txt.split("@article{SIM005,")[1].split("\n}")[0]
-        self.assertNotIn("doi =", sim005_block)
+            ris_txt = res["ris"].read_text(encoding="utf-8")
+            bib_txt = res["bib"].read_text(encoding="utf-8")
+            self.assertEqual(ris_txt.count("TY  - JOUR"), 14)
+            self.assertEqual(bib_txt.count("@article{"), 14)
+            # Ensure SIM-005 missing DOI is not fabricated in BibTeX/RIS
+            self.assertIn("SIM005", bib_txt)
+            sim005_block = bib_txt.split("@article{SIM005,")[1].split("\n}")[0]
+            self.assertNotIn("doi =", sim005_block)
 
-        rob = summarize_rob_framework(self.records)
-        self.assertEqual(rob["included_count"], 14)
-        self.assertIn("Cochrane RoB 2", rob["distribution"])
+            rob = summarize_rob_framework(self.records)
+            self.assertEqual(rob["included_count"], 14)
+            self.assertIn("Cochrane RoB 2", rob["distribution"])
 
-        # Verify Word (.docx)
-        doc = docx.Document(str(res["docx"]))
-        self.assertEqual(len(doc.tables), 1)
-        tbl = doc.tables[0]
-        # 1 header row + 14 included rows = 15 rows
-        self.assertEqual(len(tbl.rows), 15)
-        expected_headers = [
-            "Reference",
-            "Study Type",
-            "Population",
-            "Intervention/Exposure",
-            "Outcome",
-            "Key Conclusion",
-            "DOI",
-        ]
-        actual_headers = [c.text.strip() for c in tbl.rows[0].cells]
-        self.assertEqual(actual_headers, expected_headers)
-        footer_text = doc.sections[0].footer.paragraphs[0].text
-        self.assertEqual(
-            footer_text,
-            "Draft for QA review. Extraction requires verification against source publications.",
-        )
+            # Verify Word (.docx)
+            doc = docx.Document(str(res["docx"]))
+            self.assertEqual(len(doc.tables), 1)
+            tbl = doc.tables[0]
+            # 1 header row + 14 included rows = 15 rows
+            self.assertEqual(len(tbl.rows), 15)
+            expected_headers = [
+                "Reference",
+                "Study Type",
+                "Population",
+                "Intervention/Exposure",
+                "Outcome",
+                "Key Conclusion",
+                "DOI",
+            ]
+            actual_headers = [c.text.strip() for c in tbl.rows[0].cells]
+            self.assertEqual(actual_headers, expected_headers)
+            footer_text = doc.sections[0].footer.paragraphs[0].text
+            self.assertEqual(
+                footer_text,
+                "Draft for QA review. Extraction requires verification against source publications.",
+            )
 
-        # Verify Excel (.xlsx)
-        wb = openpyxl.load_workbook(str(res["xlsx"]))
-        self.assertEqual(
-            wb.sheetnames,
-            ["Records", "PRISMA_Counts", "Exclusion_Reasons", "README"],
-        )
-        ws_rec = wb["Records"]
-        self.assertEqual(ws_rec.freeze_panes, "A2")
-        self.assertIsNotNone(ws_rec.auto_filter.ref)
+            # Verify Excel (.xlsx)
+            wb = openpyxl.load_workbook(str(res["xlsx"]))
+            self.assertEqual(
+                wb.sheetnames,
+                ["Records", "PRISMA_Counts", "Exclusion_Reasons", "README"],
+            )
+            ws_rec = wb["Records"]
+            self.assertEqual(ws_rec.freeze_panes, "A2")
+            self.assertIsNotNone(ws_rec.auto_filter.ref)
 
-        # SIM-005 (row 6 in Excel) is missing DOI (column F=6) -> blank, yellow fill, and flagged in column N=14
-        doi_cell_sim005 = ws_rec.cell(row=6, column=6)
-        self.assertIn(doi_cell_sim005.value, (None, ""))
-        self.assertTrue(str(doi_cell_sim005.fill.start_color.rgb).endswith("FFF2CC"))
-        flag_cell_sim005 = ws_rec.cell(row=6, column=14)
-        self.assertIn("Needs verification", str(flag_cell_sim005.value))
+            # SIM-005 (row 6 in Excel) is missing DOI (column F=6) -> blank, yellow fill, and flagged in column N=14
+            doi_cell_sim005 = ws_rec.cell(row=6, column=6)
+            self.assertIn(doi_cell_sim005.value, (None, ""))
+            self.assertTrue(str(doi_cell_sim005.fill.start_color.rgb).endswith("FFF2CC"))
+            flag_cell_sim005 = ws_rec.cell(row=6, column=14)
+            self.assertIn("Needs verification", str(flag_cell_sim005.value))
 
-        # SIM-006 (row 7 in Excel) is missing conclusion (column K=11) -> blank, yellow fill, and flagged
-        conc_cell_sim006 = ws_rec.cell(row=7, column=11)
-        self.assertIn(conc_cell_sim006.value, (None, ""))
-        self.assertTrue(str(conc_cell_sim006.fill.start_color.rgb).endswith("FFF2CC"))
+            # SIM-006 (row 7 in Excel) is missing conclusion (column K=11) -> blank, yellow fill, and flagged
+            conc_cell_sim006 = ws_rec.cell(row=7, column=11)
+            self.assertIn(conc_cell_sim006.value, (None, ""))
+            self.assertTrue(str(conc_cell_sim006.fill.start_color.rgb).endswith("FFF2CC"))
 
-        # Verify ZIP contents
-        with zipfile.ZipFile(res["zip"], "r") as zf:
-            names = zf.namelist()
-            self.assertEqual(len(names), 4)
+            # Verify ZIP contents
+            with zipfile.ZipFile(res["zip"], "r") as zf:
+                names = zf.namelist()
+                self.assertEqual(len(names), 4)
 
     def test_clean_prisma_reason_and_missing_search_date_fallback(self) -> None:
         self.assertEqual(

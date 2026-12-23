@@ -2,7 +2,7 @@
 
 **Reproducible Regulatory Writing & Clinical Data Pipelines built for ICH E6(R2), ICH E9, EU MDR Annex XIV (MEDDEV 2.7/1 Rev 4), EFSA Health Claims, and ALCOA+ Compliance.**
 
-![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![License](https://img.shields.io/badge/license-MIT-green) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/kaledbouchagraoui7-bot/computational-biology-portfolio/blob/main/computational-biology-portfolio/02_clinical_trial_eda.ipynb)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![License](https://img.shields.io/badge/license-MIT-green) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Kaled-Bouchagraoui/computational-biology-portfolio/blob/main/computational-biology-portfolio/02_clinical_trial_eda.ipynb)
 
 ---
 

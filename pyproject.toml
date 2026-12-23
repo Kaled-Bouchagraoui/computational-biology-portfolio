@@ -13,6 +13,9 @@ authors = [{ name = "Kaled Bouchagraoui", email = "kaledbouchagraoui7@gmail.com"
 keywords = ["clinical-trials", "regulatory-affairs", "medical-writing", "alcoa-plus", "prisma-2020", "ich-e3"]
 dependencies = []
 
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
 [project.scripts]
 eu-ctr-pls-scorer = "src.eu_ctr_pls_scorer:main"
 ctgov-eligibility-parser = "src.ctgov_eligibility_parser:main"
